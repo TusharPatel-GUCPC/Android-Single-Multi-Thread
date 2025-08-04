@@ -1,20 +1,50 @@
 package com.example.servicesw
 
-import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import com.example.servicesw.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
+    lateinit var binding: ActivityMainBinding
+    private val handler = Handler(Looper.getMainLooper())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val service = Intent(this, ServiceFile::class.java)
-        startService(service)
+        /* multi-threading code  */
+        binding.btnMultipleThread.setOnClickListener {
+            Thread{
+                for (i in 'A'..'G'){
+                    handler.post {
+                        binding.tvOutput1.text = "Output $i"
+                    }
+                    Thread.sleep(1000)
+                }
+            }.start()
+
+            Thread{
+                for (i in 1..7){
+                    handler.post {
+                        binding.tvOutput2.text = "Output $i"
+                    }
+                    Thread.sleep(1000)
+                }
+            }.start()
+        }
+
+        /* code for starting your service */
+//        val service = Intent(this, ServiceFile::class.java)
+//        startService(service)
+
+
 
     }
+
+
 }
